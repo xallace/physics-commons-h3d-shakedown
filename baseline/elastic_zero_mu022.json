@@ -1,0 +1,6 @@
+{
+  "schema_version": "h3d-sd-v1",
+  "instance": "H3D-SD-mu022",
+  "comment": "Zero residual stress baseline (elastic first-yield limit for H3D-SD-mu022).",
+  "modes": []
+}
