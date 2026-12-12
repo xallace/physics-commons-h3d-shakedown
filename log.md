@@ -39,13 +39,13 @@ Derived the exact three harmonic Cerruti potentials $\phi_k = \operatorname{Im}(
   - Matches exact Hamilton (1983) surface stresses at $z = 0$ including the trailing edge $(-1, 0, 0)$ and rim $(0.6, 0.8, 0.0)$ to `2.8e-17`.
   - Satisfies 3D equilibrium $\nabla \cdot \boldsymbol{\sigma}^{\mathrm{el}} = \mathbf{0}$ to `< 1.3e-10` via central finite differences ($h = 10^{-6}$).
 
-## 3. Physics Discovery: Where the True 3D Melan–Koiter Gap Lives
+## 3. Regime Survey Across Friction Coefficient $\mu$
 
-Initial exploration across $\mu \in [0.00, 0.50]$ ($\nu = 0.3$, von Mises) revealed three distinct regimes:
+Initial exploration across $\mu \in [0.00, 0.50]$ ($\nu = 0.3$, von Mises) revealed three distinct regimes for the single-point alternating-plasticity upper bounds and smooth finite-mode Melan baselines:
 
-1. **Low friction ($\mu \in [0.00, 0.10]$):** Subsurface alternating plasticity is practically tight. At $\mu = 0.00$, a smooth 2-potential Melan field reaches `~4.675` against the exact subsurface alternating-plasticity upper bound `4.67546` (gap `< 0.02%`), serving as an exact control validating the formulation and checker.
-2. **High friction ($\mu \ge 0.25$):** Surface alternating plasticity under exact traction-free boundary conditions ($\rho_{zz} = \rho_{xz} = \rho_{yz} = 0$ on $z = 0$) dominates and lies strictly below the classic $1/\mu$ surface-ratcheting line for $\mu \in [0.25, 0.45]$ (e.g., `3.87922` vs `4.00000` at $\mu = 0.25$; `3.28270` vs `3.33333` at $\mu = 0.30$; converging to `2.00000 = 1/\mu` at $\mu = 0.50$).
-3. **3D rolling–sliding transition regime ($\mu \in [0.18, 0.22]$):** Subsurface shear centering requires large $\rho_{xz}(0, z) = -\Psi_y(0, z) > 0$ at $z \approx 0.25\text{--}0.35$, while the traction-free boundary forces $\rho_{xz}(y, 0) = 0$. Internal equilibrium $\partial_y \rho_{xy} + \partial_z \rho_{xz} = 0$ therefore generates large in-plane shear $\rho_{xy}$ near the surface contact rim $r = 1, z = 0$, colliding with the peak tangential rim stresses. This non-local 2D PDE coupling produces a substantial duality gap (~4–7%) between smooth 3-potential Melan lower bounds and exact alternating-plasticity upper bounds, peaking around **$\mu = 0.20$** and **$\mu = 0.22$**.
+1. **Low friction ($\mu \in [0.00, 0.10]$):** At $\mu = 0.00$, a smooth 2-potential Melan field reaches `lambda_pinned = 4.675258`, within `0.002%` of the rigorous subsurface alternating-plasticity upper bound `4.675355`, serving as a zero-bias control for the elastic engine and checker.
+2. **High friction ($\mu \ge 0.25$):** Surface alternating plasticity under exact traction-free boundary conditions ($\rho_{zz} = \rho_{xz} = \rho_{yz} = 0$ on $z = 0$) dominates and lies strictly below the classic $1/\mu$ line for $\mu \in [0.25, 0.45]$ (e.g., `3.87922` vs `4.00000` at $\mu = 0.25$; `3.28270` vs `3.33333` at $\mu = 0.30$; converging to `2.00000 = 1/\mu` at $\mu = 0.50$).
+3. **3D rolling–sliding transition regime ($\mu \in [0.18, 0.22]$):** The sharpest single-point alternating-plasticity upper bound transitions from subsurface ($z = 0.32$ at $\mu = 0.20$) to surface ($z = 0$ at $\mu = 0.22$). In the baseline ablations, adding the third shear-stream potential $\Psi$ ($\rho_{xy} = \partial_z\Psi$, $\rho_{xz} = -\partial_y\Psi$) yields a large jump in pinned benchmark score (`3.683055 -> 4.282098` at $\mu = 0.20$; `3.603878 -> 4.149060` at $\mu = 0.22$), leaving a benchmark difference of `6.61%` at $\mu = 0.20$ and `4.45%` at $\mu = 0.22$ below the rigorous single-point alternating-plasticity upper bounds. Whether the continuum static supremum $\lambda_{\mathrm{SD}}(\mu)$ over $\mathcal{A}$ approaches these upper bounds or lies strictly below them remains open.
 
 ## 4. Checker Hardening & Failed Approaches Logged
 
@@ -59,19 +59,26 @@ All certificates verified end-to-end by `python3 -I check.py`, `compare.py`, `se
 - **Control (`H3D-SD-mu000`, $\mu = 0.00$):**
   - Elastic limit: `2.793445` (matches Huber 1904 to 6 digits).
   - 2-potential Melan (`baseline/control_mu000.json`, 162 modes): **`4.675258`** (`s1 = 4.675323`, `s3 = 4.675259`, worst `refined_3d@(-0.845794, 0.0, 0.350843)`).
-  - Rigorous orthogonal-shear upper bound: **`4.675355`** (gap `0.0021%`, confirming zero systematic bias).
+  - Rigorous orthogonal-shear upper bound: **`4.675355`** (benchmark difference `0.0021%` below UB, confirming zero systematic bias).
 - **Instance 1 (`H3D-SD-mu020`, $\mu = 0.20, \nu = 0.30$):**
   - Elastic ($\boldsymbol{\rho} = \mathbf{0}$): `2.716243` (`refined_3d@(0.219226, 0.0, 0.457126)`).
   - 1D ($\rho_{xx}$ only, 81 modes): `2.952827` (`refined_3d@(0.490883, 0.0, 0.419197)`).
   - 2-potential ($\rho_{xx} + \Phi$, $\rho_{xz} = 0$, 162 modes): `3.683055` (`refined_3d@(0.84387, 0.0, 0.298031)`).
   - 3-potential Record (`record/record_mu020.json`, 243 modes, SHA-256 `d121b81fff0d4593c75b91cb1e8f3662e75f22fc2baafa5679f5e7464b31bb39`): **`4.282098`** (`s1 = 4.284830`, `s2 = 4.285472`, `s3 = 4.282099`, `stage4_farfield_sqrt_J2 = 0.004047`, `surface_bc_residual = 0.0`, worst `refined_3d@(0.806884, 0.597838, 0.062771)`).
   - Record cutoff (`+0.1%`, `ROUND_CEILING`): **`4.286381`**.
-  - Rigorous Jensen-dual upper bound: **`4.585109`** (7-point subsurface witness at $y = 0, z = 0.32$; surface witness `4.709389` at $y = 0, z = 0$; classical $1/\mu = 5.000000$). Open duality gap: **`6.61%`**.
+  - Rigorous Jensen-dual upper bound: **`4.585109`** (7-point subsurface witness at $y = 0, z = 0.32$; surface witness `4.709389` at $y = 0, z = 0$; classical $1/\mu = 5.000000$). Benchmark difference (`lambda_pinned` vs. UB): **`6.61%`** below UB.
 - **Instance 2 (`H3D-SD-mu022`, $\mu = 0.22, \nu = 0.30$):**
   - Elastic ($\boldsymbol{\rho} = \mathbf{0}$): `2.700552` (`refined_3d@(0.239916, 0.0, 0.452223)`).
   - 1D ($\rho_{xx}$ only, 81 modes): `2.914041` (`refined_3d@(0.506839, 0.0, 0.411717)`).
   - 2-potential ($\rho_{xx} + \Phi$, $\rho_{xz} = 0$, 162 modes): `3.603878` (`refined_3d@(0.843027, 0.0, 0.293847)`).
   - 3-potential Record (`record/record_mu022.json`, 243 modes, SHA-256 `4ab0e4d46b5853a062fe58a596685edfe8c3f7c771c9696d6c19e75aaf072a84`): **`4.149060`** (`s1 = 4.149494`, `s2 = 4.150627`, `s3 = 4.149060`, `stage4_farfield_sqrt_J2 = 0.004075`, `surface_bc_residual = 0.0`, worst `refined_3d@(-0.422781, 0.614628, 0.071467)`).
   - Record cutoff (`+0.1%`, `ROUND_CEILING`): **`4.153210`**.
-  - Rigorous Jensen-dual upper bound: **`4.342457`** (4-point surface witness at $y = 0, z = 0$ with exact traction-free BCs; subsurface witness `4.563501` at $y = 0, z = 0.31$; classical $1/\mu = 4.545455$). Open duality gap: **`4.45%`**.
+  - Rigorous Jensen-dual upper bound: **`4.342457`** (4-point surface witness at $y = 0, z = 0$ with exact traction-free BCs; subsurface witness `4.563501` at $y = 0, z = 0.31$; classical $1/\mu = 4.545455$). Benchmark difference (`lambda_pinned` vs. UB): **`4.45%`** below UB.
 - **Stage-3 vectorization & witness-precision fix:** Vectorizing `_eval_residual_scalar6` over mode arrays reduced single-submission runtime to `~2–4 s` under idle load while preserving bit-identical `lambda_pinned`. Storing full `float64` coordinates in `record/upper_bounds_summary.json` eliminated a `1.1e-3` rim-rounding shift at $\mu = 0.10$, verified by `search/verify_upper_bounds_exact.py` across all 10 friction coefficients.
+
+## 6. Revision 1 Documentation & Mathematical Precision Updates
+
+Following Physics Commons intake review (`#609`, `revision-1`), updated the problem statement, `README.md`, `log.md`, and module docstrings (`check.py`, `search/upper_bounds.py`) without altering any executable verification logic, certificates, or pinned scores:
+
+1. **Exact admissible residual-stress class $\mathcal{A}$:** Formally defined $\mathcal{A} = \{\boldsymbol{\rho} \in L^2(\Sigma; \mathbb{R}^{3\times 3}_{\mathrm{sym}}) : \iint_\Sigma (\rho_{iy}\partial_y v_i + \rho_{iz}\partial_z v_i)\,dy\,dz = 0\;\forall \mathbf{v} \in C_c^\infty(\overline{\Sigma}; \mathbb{R}^3)\}$ on $\Sigma = \mathbb{R}_y \times (0, \infty)_z$, specifying regularity ($\boldsymbol{\rho} \in H(\operatorname{div}_{y,z}; \Sigma)$ with weak traction-free trace on $z=0$), finite elastic strain energy per unit track length ($\mathcal{E}_\perp(\boldsymbol{\rho}) < \infty \iff \boldsymbol{\rho} \in L^2(\Sigma)$), and mean-square transverse decay. Clarified the bounded-body / periodic-track motivation from Melan (1938) and removed any unproven equivalence claim for evolutionary physical shakedown on the unbounded half-space, defining $\lambda_{\mathrm{SD}}(\mu)$ directly as the static continuum supremum over $\mathcal{A}$. Documented the thin-strip averaging proof showing that the surface Jensen-dual upper bounds hold rigorously over all of $\mathcal{A}$.
+2. **Benchmark comparisons vs. continuum gap:** Removed the unsubstantiated continuum-gap and rim-mechanism claims, presenting `6.61%`, `4.45%`, and `0.002%` strictly as benchmark comparisons $(1 - \lambda_{\mathrm{pinned}}/\lambda_{\mathrm{UB}})\times 100\%$ between the finite-mode pinned numerical scores and the rigorous single-point alternating-plasticity upper bounds.

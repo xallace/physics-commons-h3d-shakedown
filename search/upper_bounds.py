@@ -10,15 +10,25 @@ For every mu, computes:
   4. Orthogonal-shear half-range upper bound 1 / max_{x, z} |Delta tau_xz / 2| (y = 0).
   5. Classical Ponter-Hearle-Johnson (1985) surface-shear limit 1 / mu.
 
-Rigorous dual certificate (pure Jensen inequality, zero discretization error):
+Rigorous dual certificate over the full weak finite-energy-per-unit-length class A
+(pure Jensen inequality, zero spatial discretization error):
   Fix a single material point (y*, z*) and a finite set of contact positions x_1, ..., x_m
   (including x = inf -> p = 0) with nonnegative weights w_j summing to 1. Let p_j = dev5(sigma^el(x_j, y*, z*)),
   and let Pi_S be the orthogonal projector onto the admissible residual-stress subspace S at (y*, z*)
-  (S = span{rho_xx, rho_yy, rho_xy} at z* = 0; S = R^5 for z* > 0). Then for EVERY admissible
-  residual stress vector r in S:
+  (S = span{rho_xx, rho_yy, rho_xy} at z* = 0; S = R^5 for z* > 0). For every rho in A
+  (L^2(Sigma; R^{3x3}_sym) with weak div_{y,z}(rho) = 0 and weak traction-free BC on z = 0):
+    - If z* > 0, averaging rho over shrinking balls B_eps(y*, z*) subset Sigma plus continuity of
+      sigma^el and convexity of sqrt(J_2) gives an averaged vector r_eps in R^5 obeying the yield bound
+      to o(1).
+    - If z* = 0, averaging rho against a thin-strip mollifier eta_eps(y - y*) * chi_delta(z) with
+      delta = eps^4 -> 0 and testing the weak equilibrium/BC identity with
+      v(y, z) = eta_eps(y - y*) * int_z^inf chi_delta(s) ds in C_c^inf(bar{Sigma}) gives
+      |(bar_rho_eps)_{iz}| <= ||rho_{iy}||_{L^2(Sigma)} * ||eta'_eps||_{L^2} * delta^{1/2} = O(eps^{1/2}) -> 0
+      for i in {x, y, z}, so (I - Pi_S) r_eps -> 0.
+  Hence for every r in S:
       max_j ||p_j + r||_2^2 >= sum_j w_j ||p_j + r||_2^2
-                            >= sum_j w_j ||p_j||_2^2 - ||Pi_S(sum_j w_j p_j)||_2^2 =: R_dual^2.
-  Hence lambda_SD(mu) <= 1 / R_dual holds rigorously for the exact continuum problem!
+                            >= sum_j w_j ||p_j||_2^2 - ||Pi_S(sum_j w_j p_j)||_2^2 =: R_dual^2,
+  and passing to eps -> 0 proves lambda_SD(mu) <= 1 / R_dual rigorously over the full weak class A.
 """
 from __future__ import annotations
 

@@ -8,17 +8,20 @@ Exact continuum problem (dimensionless: contact radius a = 1, peak pressure p0 =
       sigma^el(x, y, z; mu, nu) = sigma^N(x, y, z; nu) + mu * sigma^T(x, y, z; nu)
   is evaluated in closed, pole-free form (Huber 1904; Hamilton & Goodman 1966; Hamilton 1983).
 
-  As the contact translates along x in (-inf, +inf), Melan's static shakedown theorem states that
-  any time- and x-independent residual stress field rho(y, z) satisfying:
-    (1) internal equilibrium:  d_y rho_xy + d_z rho_xz = 0,
-                               d_y rho_yy + d_z rho_yz = 0,
-                               d_y rho_yz + d_z rho_zz = 0   in z > 0,
-    (2) traction-free surface: rho_xz(y, 0) = rho_yz(y, 0) = rho_zz(y, 0) = 0,
-    (3) far-field decay:       rho(y, z) -> 0 as y^2 + z^2 -> inf,
-  certifies elastic shakedown at load multiplier
-      lambda = p0 / k <= 1 / sup_{x in R, y in R, z >= 0} sqrt(J_2(sigma^el(x, y, z) + rho(y, z))),
+  Target static continuum supremum on the transverse half-plane Sigma = R_y x (0, inf)_z:
+  Define the admissible class A of x-independent residual stress fields by
+      A = { rho in L^2(Sigma; R^{3x3}_sym) :
+            iint_Sigma (rho_{iy} d_y v_i + rho_{iz} d_z v_i) dy dz = 0  for all v in C_c^inf(bar{Sigma}; R^3) }.
+  This combines:
+    (1) finite elastic strain energy per unit track length (rho in L^2(Sigma) <=> E_perp(rho) < inf),
+        which enforces mean-square transverse decay iint_{y^2+z^2>R^2} |rho|^2 dy dz -> 0 as R -> inf;
+    (2) weak internal equilibrium div_{y,z}(rho) = 0 in D'(Sigma) (hence rho in H(div_{y,z}; Sigma));
+    (3) weak traction-free surface boundary condition rho*e_z|_{z=0} = 0 in H^{-1/2}(R_y).
+  The static continuum Melan supremum is
+      lambda_SD(mu) = sup_{rho in A} [ess_sup_{(y,z) in Sigma} sup_{x in R u {inf}} sqrt(J_2(sigma^el(x, y, z) + rho(y, z)))]^{-1},
   where J_2(S) = 1/6 * ((S_xx - S_yy)^2 + (S_yy - S_zz)^2 + (S_zz - S_xx)^2) + S_xy^2 + S_xz^2 + S_yz^2,
-  and x -> +-inf enforces the unloaded yield condition sqrt(J_2(rho(y, z))) <= 1 / lambda.
+  and x = inf (sigma^el = 0) enforces the unloaded yield bound ess_sup_Sigma sqrt(J_2(rho)) <= 1 / lambda.
+  Every valid JSON certificate below belongs to A_smooth = A cap C^inf(bar{Sigma}) with exponential decay.
 
 Certificate representation (pure JSON, identically self-equilibrated by construction):
   rho_xx(y, z) = sum_m c_m * f_y(y; 2*p, y0, alpha) * g_z(z; q, z0, beta1, beta2)
@@ -34,7 +37,7 @@ Certificate representation (pure JSON, identically self-equilibrated by construc
 Pinned numerical score (NOT a formal continuous-domain proof):
   The checker evaluates sqrt(J_2) across:
     Stage 1: dense pinned 3D grid (interior + z=0 + exact rim x=+-sqrt(1-y^2) + unloaded x=inf),
-    Stage 2: staggered midpoint grid in the active zone + 181-angle dense contact-rim scan,
+    Stage 2: staggered midpoint grid in the active zone + 361-angle dense contact-rim scan,
     Stage 3: deterministic pure-NumPy Nelder-Mead local maximization from top peaks (3D, surface, unloaded),
     Stage 4: far-field tail grid out to y, z = 25.
   lambda_pinned = floor_6(1 / max_sqrt_J2). Any missed maximum between checked points could only
@@ -582,7 +585,7 @@ def evaluate_certificate(inst: dict, modes: list[dict], log=None) -> dict:
         max_j2_s1 = j2_loaded_peak
         worst_s1 = ("loaded", float(x_main[argmax_x_yz[il]]), float(y_main[il[0]]), float(z_main[il[1]]))
 
-    # Stage 2: Staggered midpoint grid + dense 181-angle contact rim (r=1, z=0)
+    # Stage 2: Staggered midpoint grid + dense 361-angle contact rim (r=1, z=0)
     Ys, Zs = np.meshgrid(y_mid, z_mid, indexing="ij")
     rho_s = stress_to_dev5(eval_residual_stress6(Ys, Zs, modes))
     max_j2_s2 = float(np.max(np.sum(rho_s * rho_s, axis=-1)))
